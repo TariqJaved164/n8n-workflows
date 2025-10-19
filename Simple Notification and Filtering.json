@@ -1,0 +1,196 @@
+{
+  "name": "Simple Notification and Filtering",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1440,
+        -16
+      ],
+      "id": "428aaede-26e5-4d72-b248-327918f1f520",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bG2vzdU6DHjiC1aS",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d8a4348e-06b3-46af-b413-b31a1383a0bd",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "URGENT",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        -16
+      ],
+      "id": "5f25d63e-07fe-469a-ae3a-fe093e9df432",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "853244867871076",
+        "recipientPhoneNumber": "+92 333 6121775",
+        "textBody": "=🚨 URGENT Email received! 🚨 from:{{ $json.From }} {{ $json.Subject }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        -112
+      ],
+      "id": "93901652-cc61-459b-bc61-a846a7959b37",
+      "name": "Send message",
+      "webhookId": "2aa6ca1a-9b1b-473c-90fc-5fcd5e9ba9d8",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "tn8Wcl7HjpzWbbTJ",
+          "name": "WhatsApp Send Message"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ade77618-0645-44c8-ab17-bbe9d66ccd58",
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "newsletter@example.com",
+              "operator": {
+                "type": "string",
+                "operation": "endsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -992,
+        80
+      ],
+      "id": "18b11059-9c79-4366-987c-73479d3384c3",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -768,
+        80
+      ],
+      "id": "d937c979-0c13-4c6c-812f-4607dd4fe33b",
+      "name": "Mark a message as read",
+      "webhookId": "31091b3f-9b61-4d0a-b010-d6ed2e199ed3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bG2vzdU6DHjiC1aS",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a7805796-8e36-46f4-a82e-452cdd7c4ee2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69850653c799aa427f7520433ba425de0cce0b2aa42c23d866800c399257f3eb"
+  },
+  "id": "5A6YFCpn3Ng4bYhR",
+  "tags": []
+}
